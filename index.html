@@ -1,0 +1,1635 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/>```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>5 STAR - Snake & Ladders</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b1120;
+      --card-bg: rgba(15, 23, 42, 0.85);
+      --gold: #fbbf24;
+      --gold-light: #fef08a;
+      --crimson: #dc143c;
+      --nepal-blue: #003893;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Outfit', sans-serif;
+      background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #0f172a 55%, #060913 100%);
+      color: #f8fafc;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .font-game {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Animated 5 STAR Background Watermark */
+    .bg-watermark-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.06;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      transform: rotate(-12deg) scale(1.25);
+    }
+
+    .watermark-row {
+      white-space: nowrap;
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      color: #fbbf24;
+      animation: marqueeSlow 35s linear infinite;
+    }
+
+    .watermark-row:nth-child(even) {
+      animation-direction: reverse;
+      color: #ffffff;
+    }
+
+    @keyframes marqueeSlow {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-25%); }
+    }
+
+    /* Gold Shimmer Text */
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 45%, #fde047 75%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(245, 158, 11, 0.35));
+    }
+
+    /* Flag Wave Animation */
+    @keyframes flagWave {
+      0%, 100% { transform: rotate(-2deg) skewY(0deg); }
+      50% { transform: rotate(3deg) skewY(1.5deg); }
+    }
+    .nepal-flag-wave {
+      transform-origin: left center;
+      animation: flagWave 2.8s ease-in-out infinite;
+    }
+
+    /* Board Container & Aspect Ratio */
+    .board-wrapper {
+      position: relative;
+      width: min(92vw, 540px, 62dvh);
+      height: min(92vw, 540px, 62dvh);
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      padding: 6px;
+      background: linear-gradient(145deg, #f59e0b, #b45309, #fbbf24);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 25px rgba(251, 191, 36, 0.25);
+    }
+
+    @media (min-width: 1024px) {
+      .board-wrapper {
+        width: min(74dvh, 580px);
+        height: min(74dvh, 580px);
+      }
+    }
+
+    .board-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 13px;
+      overflow: hidden;
+      background: #fffbeb;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
+    }
+
+    /* Board Center 5 STAR Watermark */
+    .board-center-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.14;
+    }
+
+    .tile {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 2px 4px;
+      font-size: clamp(0.6rem, 1.8vw, 0.85rem);
+      font-weight: 800;
+      border: 0.5px solid rgba(180, 83, 9, 0.14);
+      z-index: 2;
+    }
+
+    /* Classic Vibrant Tile Palette */
+    .tile-c0 { background-color: rgba(254, 243, 199, 0.88); color: #92400e; }
+    .tile-c1 { background-color: rgba(254, 205, 211, 0.85); color: #9f1239; }
+    .tile-c2 { background-color: rgba(219, 234, 254, 0.88); color: #1e40af; }
+    .tile-c3 { background-color: rgba(209, 250, 229, 0.88); color: #065f46; }
+    .tile-c4 { background-color: rgba(243, 232, 255, 0.88); color: #6b21a8; }
+
+    .tile-100 {
+      background: linear-gradient(135deg, #fbbf24, #ef4444) !important;
+      color: #ffffff !important;
+      box-shadow: inset 0 0 12px rgba(255,255,255,0.6);
+    }
+
+    .tile-1 {
+      background: linear-gradient(135deg, #10b981, #059669) !important;
+      color: #ffffff !important;
+    }
+
+    /* SVG Overlay for Snakes & Ladders */
+    #board-svg-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* Player Tokens Layer */
+    #tokens-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .player-token {
+      position: absolute;
+      width: 6.4%;
+      height: 6.4%;
+      border-radius: 9999px;
+      transform: translate(-50%, -50%);
+      transition: left 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  top 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  transform 0.2s ease;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5), inset 0 -3px 5px rgba(0, 0, 0, 0.35), inset 0 3px 4px rgba(255, 255, 255, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    }
+
+    .player-token.sliding {
+      transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .player-token.active-turn {
+      z-index: 25 !important;
+      animation: tokenPulse 1.1s infinite ease-in-out;
+    }
+
+    @keyframes tokenPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1.12); box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.8), 0 6px 12px rgba(0,0,0,0.6); }
+      50% { transform: translate(-50%, -58%) scale(1.24); box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.35), 0 10px 16px rgba(0,0,0,0.5); }
+    }
+
+    /* 3D Dice Styling */
+    .dice-scene {
+      width: 66px;
+      height: 66px;
+      perspective: 400px;
+    }
+
+    .dice-cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    }
+
+    .dice-cube.rolling {
+      animation: diceSpin 0.45s linear infinite;
+    }
+
+    @keyframes diceSpin {
+      0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+      50% { transform: rotateX(190deg) rotateY(220deg) rotateZ(90deg); }
+      100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(180deg); }
+    }
+
+    .dice-face {
+      position: absolute;
+      width: 66px;
+      height: 66px;
+      background: linear-gradient(145deg, #ffffff, #e2e8f0);
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.12);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 8px;
+      gap: 2px;
+    }
+
+    .pip {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #1e293b;
+      align-self: center;
+      justify-self: center;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.6);
+    }
+
+    .pip.red-pip {
+      background: #dc143c;
+      width: 14px;
+      height: 14px;
+    }
+
+    .face-1 { transform: rotateY(0deg) translateZ(33px); }
+    .face-2 { transform: rotateY(90deg) translateZ(33px); }
+    .face-3 { transform: rotateY(180deg) translateZ(33px); }
+    .face-4 { transform: rotateY(-90deg) translateZ(33px); }
+    .face-5 { transform: rotateX(90deg) translateZ(33px); }
+    .face-6 { transform: rotateX(-90deg) translateZ(33px); }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.4); border-radius: 999px; }
+
+    /* Bubble Button Effect */
+    .btn-gold {
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 55%, #d97706 100%);
+      color: #1e1b4b;
+      box-shadow: 0 5px 0 #92400e, 0 10px 20px rgba(245, 158, 11, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+    .btn-gold:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .btn-gold:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #92400e, 0 4px 10px rgba(245, 158, 11, 0.3);
+    }
+    .btn-gold:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+
+    .btn-crimson {
+      background: linear-gradient(180deg, #f43f5e 0%, #dc143c 55%, #9f1239 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #881337, 0 10px 20px rgba(220, 20, 60, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-crimson:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #881337;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Repeating 5 STAR Background Watermark -->
+  <div class="bg-watermark-grid" aria-hidden="true">
+    <div class="watermark-row">★ 5 STAR ★ SNAKE & LADDERS ★ 5 STAR ★ NEPAL EDITION ★ 5 STAR ★</div>
+    <div class="watermark-row">★ 5 STAR ★ ROYAL EDITION ★ 5 STAR ★ SNAKE & LADDERS ★ 5 STAR ★</div>
+    <div class="watermark-row">★ 5 STAR ★ SNAKE & LADDERS ★ 5 STAR ★ NEPAL EDITION ★ 5 STAR ★</div>
+    <div class="watermark-row">★ 5 STAR ★ ROYAL EDITION ★ 5 STAR ★ SNAKE & LADDERS ★ 5 STAR ★</div>
+    <div class="watermark-row">★ 5 STAR ★ SNAKE & LADDERS ★ 5 STAR ★ NEPAL EDITION ★ 5 STAR ★</div>
+    <div class="watermark-row">★ 5 STAR ★ ROYAL EDITION ★ 5 STAR ★ SNAKE & LADDERS ★ 5 STAR ★</div>
+  </div>
+
+  <!-- Confetti Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Top Branding Bar -->
+  <header class="relative z-20 w-full px-3 py-2 sm:px-6 sm:py-3 flex items-center justify-between bg-slate-950/75 backdrop-blur-md border-b border-amber-500/25">
+    <div class="flex items-center gap-2.5 sm:gap-3">
+      <!-- Authentic SVG Flag of Nepal -->
+      <div class="nepal-flag-wave flex-shrink-0" title="Proudly Nepal">
+        <svg width="32" height="38" viewBox="0 0 100 122" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Outer Blue Border -->
+          <polygon points="4,4 94,56 36,56 96,116 4,116" fill="#003893" stroke="#003893" stroke-width="4" stroke-linejoin="round"/>
+          <!-- Inner Crimson Red -->
+          <polygon points="10,13 80,52 26,52 84,110 10,110" fill="#DC143C"/>
+          <!-- Upper Crescent Moon & Star -->
+          <path d="M23 39 A11 11 0 0 0 43 39 A9 9 0 0 1 23 39 Z" fill="#FFFFFF"/>
+          <polygon points="33,31 34.8,35.2 39.2,35.2 35.6,37.8 37,42 33,39.4 29,42 30.4,37.8 26.8,35.2 31.2,35.2" fill="#FFFFFF"/>
+          <!-- Lower 12-Pointed Sun -->
+          <circle cx="33" cy="84" r="8" fill="#FFFFFF"/>
+          <g fill="#FFFFFF">
+            <polygon points="33,70 35,76 31,76"/>
+            <polygon points="33,98 35,92 31,92"/>
+            <polygon points="19,84 25,82 25,86"/>
+            <polygon points="47,84 41,82 41,86"/>
+            <polygon points="23,74 28,77 26,79"/>
+            <polygon points="43,94 38,91 40,89"/>
+            <polygon points="43,74 40,79 38,77"/>
+            <polygon points="23,94 26,89 28,91"/>
+          </g>
+        </svg>
+      </div>
+
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="font-game text-xl sm:text-2xl font-extrabold tracking-wider gold-gradient-text">5 STAR</span>
+          <span class="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300">★★★★★</span>
+        </div>
+        <p class="text-[11px] sm:text-xs text-slate-300 font-medium -mt-0.5">Snake & Ladders • Nepal Edition</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btn-sound" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-amber-300 transition" title="Toggle Sound">
+        <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+        <svg id="icon-sound-off" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+        </svg>
+      </button>
+      <button id="btn-home" onclick="confirmReturnHome()" class="hidden px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-bold text-slate-200 transition">
+        Menu
+      </button>
+    </div>
+  </header>
+
+  <!-- SCREEN 1: MAIN MENU & SETUP -->
+  <main id="screen-setup" class="relative z-10 flex-1 flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-lg bg-slate-900/90 backdrop-blur-xl border border-amber-500/30 rounded-3xl p-5 sm:p-7 shadow-2xl">
+      
+      <!-- Hero Emblem -->
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center gap-3 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 mb-3">
+          <span class="text-amber-400 text-sm tracking-widest">★ ★ ★ ★ ★</span>
+        </div>
+        <div class="flex items-center justify-center gap-3">
+          <h1 class="font-game text-4xl sm:text-5xl font-black tracking-wide gold-gradient-text">5 STAR</h1>
+          <!-- Second Mini Nepal Flag -->
+          <svg width="28" height="34" viewBox="0 0 100 122" class="nepal-flag-wave">
+            <polygon points="4,4 94,56 36,56 96,116 4,116" fill="#003893" stroke="#003893" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="10,13 80,52 26,52 84,110 10,110" fill="#DC143C"/>
+            <circle cx="33" cy="36" r="7" fill="#FFFFFF"/>
+            <circle cx="33" cy="84" r="8" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <p class="text-slate-300 text-sm sm:text-base mt-1 font-medium">Royal Snake & Ladders Championship</p>
+      </div>
+
+      <!-- Step 1: Choose Game Mode -->
+      <div id="mode-selection-box" class="space-y-3.5">
+        <p class="text-xs uppercase tracking-wider text-amber-300/90 font-bold text-center">Select Game Mode</p>
+        
+        <button onclick="selectMode('bot')" class="w-full p-4 rounded-2xl bg-gradient-to-r from-indigo-600/30 to-blue-600/30 hover:from-indigo-600/45 hover:to-blue-600/45 border border-indigo-400/40 flex items-center justify-between transition group">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-500/30 border border-indigo-300/40 flex items-center justify-center text-2xl">🤖</div>
+            <div class="text-left">
+              <div class="font-game text-lg sm:text-xl font-bold text-white group-hover:text-amber-300 transition">Play with Bot</div>
+              <div class="text-xs text-slate-300">Challenge the smart 5 STAR AI</div>
+            </div>
+          </div>
+          <span class="text-amber-400 font-bold text-xl">→</span>
+        </button>
+
+        <button onclick="selectMode('friends')" class="w-full p-4 rounded-2xl bg-gradient-to-r from-amber-600/25 to-rose-600/25 hover:from-amber-600/40 hover:to-rose-600/40 border border-amber-400/40 flex items-center justify-between transition group">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/25 border border-amber-300/40 flex items-center justify-center text-2xl">👥</div>
+            <div class="text-left">
+              <div class="font-game text-lg sm:text-xl font-bold text-white group-hover:text-amber-300 transition">Play with Friends</div>
+              <div class="text-xs text-slate-300">1 to 6 Players • Custom Names & 6 Colors</div>
+            </div>
+          </div>
+          <span class="text-amber-400 font-bold text-xl">→</span>
+        </button>
+      </div>
+
+      <!-- Step 2: Player Configuration Form -->
+      <div id="player-config-box" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <button onclick="backToModes()" class="text-xs font-bold text-slate-300 hover:text-amber-300 flex items-center gap-1 py-1 px-2 rounded-lg bg-slate-800">
+            ← Back
+          </button>
+          <span id="selected-mode-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+            Play with Friends
+          </span>
+        </div>
+
+        <!-- Number of Players Selector (1, 2, 3, 4, 5, 6) -->
+        <div id="player-count-section">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">
+            Select Players (1 to 6)
+          </label>
+          <div class="grid grid-cols-6 gap-2">
+            <button type="button" onclick="setPlayerCount(1)" class="count-btn py-2.5 rounded-xl font-game font-bold text-base border border-slate-700 bg-slate-800 hover:border-amber-400 transition" data-count="1">1</button>
+            <button type="button" onclick="setPlayerCount(2)" class="count-btn py-2.5 rounded-xl font-game font-bold text-base border border-slate-700 bg-slate-800 hover:border-amber-400 transition" data-count="2">2</button>
+            <button type="button" onclick="setPlayerCount(3)" class="count-btn py-2.5 rounded-xl font-game font-bold text-base border border-slate-700 bg-slate-800 hover:border-amber-400 transition" data-count="3">3</button>
+            <button type="button" onclick="setPlayerCount(4)" class="count-btn py-2.5 rounded-xl font-game font-bold text-base border border-slate-700 bg-slate-800 hover:border-amber-400 transition" data-count="4">4</button>
+            <button type="button" onclick="setPlayerCount(5)" class="count-btn py-2.5 rounded-xl font-game font-bold text-base border border-slate-700 bg-slate-800 hover:border-amber-400 transition" data-count="5">5</button>
+            <button type="button" onclick="setPlayerCount(6)" class="count-btn py-2.5 rounded-xl font-game font-bold text-base border border-slate-700 bg-slate-800 hover:border-amber-400 transition" data-count="6">6</button>
+          </div>
+        </div>
+
+        <!-- Player Name & Color Inputs -->
+        <div id="players-inputs-list" class="space-y-2.5 max-h-[42dvh] overflow-y-auto pr-1">
+          <!-- Dynamically populated -->
+        </div>
+
+        <button onclick="startGame()" class="w-full py-3.5 rounded-2xl font-game text-lg sm:text-xl font-extrabold tracking-wide btn-gold">
+          START 5 STAR GAME ★
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- SCREEN 2: ACTIVE GAME ARENA -->
+  <section id="screen-game" class="hidden relative z-10 flex-1 flex flex-col lg:flex-row items-center justify-center gap-3 sm:gap-5 p-2.5 sm:p-4 max-w-6xl mx-auto w-full">
+    
+    <!-- Left / Top: 10x10 Game Board -->
+    <div class="flex flex-col items-center justify-center">
+      <div class="board-wrapper">
+        <div class="board-inner" id="board-grid">
+          <!-- Center 5 STAR + Nepal Flag Watermark inside Board -->
+          <div class="board-center-watermark">
+            <div class="font-game text-4xl sm:text-6xl font-black text-amber-600 tracking-widest">5 STAR</div>
+            <div class="text-amber-700 font-extrabold text-sm sm:text-lg tracking-widest">★ ★ ★ ★ ★</div>
+          </div>
+
+          <!-- 100 Tiles injected via JS -->
+
+          <!-- SVG Snakes & Ladders Overlay -->
+          <svg id="board-svg-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+
+          <!-- Player Tokens Layer -->
+          <div id="tokens-layer"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right / Bottom: Controls, Dice & Player Scoreboard -->
+    <div class="w-full max-w-[540px] lg:w-80 xl:w-96 flex flex-col gap-2.5 sm:gap-3.5">
+      
+      <!-- Turn Banner & 3D Dice Panel -->
+      <div class="bg-slate-900/90 backdrop-blur-xl border border-amber-500/30 rounded-2xl p-3 sm:p-4 shadow-xl">
+        <div class="flex items-center justify-between gap-3">
+          
+          <!-- Current Turn Info -->
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] uppercase tracking-wider font-bold text-amber-400">Current Turn</span>
+              <span id="lucky-99-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 animate-pulse">
+                99 BOOST!
+              </span>
+            </div>
+            <div class="flex items-center gap-2 mt-1">
+              <span id="turn-color-dot" class="w-4 h-4 rounded-full border-2 border-white flex-shrink-0"></span>
+              <h2 id="turn-player-name" class="font-game text-lg sm:text-xl font-bold text-white truncate">Player 1</h2>
+            </div>
+            <p id="game-status-msg" class="text-xs sm:text-sm text-slate-300 mt-1 line-clamp-2 min-h-[2.25rem]">
+              Tap Roll Dice to start!
+            </p>
+          </div>
+
+          <!-- 3D Dice + Roll Button -->
+          <div class="flex flex-col items-center gap-2 flex-shrink-0">
+            <div class="dice-scene cursor-pointer" onclick="handleRollClick()">
+              <div id="dice-cube" class="dice-cube">
+                <!-- Face 1 -->
+                <div class="dice-face face-1">
+                  <div></div><div></div><div></div>
+                  <div></div><div class="pip red-pip"></div><div></div>
+                  <div></div><div></div><div></div>
+                </div>
+                <!-- Face 2 -->
+                <div class="dice-face face-2">
+                  <div class="pip"></div><div></div><div></div>
+                  <div></div><div></div><div></div>
+                  <div></div><div></div><div class="pip"></div>
+                </div>
+                <!-- Face 3 -->
+                <div class="dice-face face-3">
+                  <div class="pip"></div><div></div><div></div>
+                  <div></div><div class="pip"></div><div></div>
+                  <div></div><div></div><div class="pip"></div>
+                </div>
+                <!-- Face 4 -->
+                <div class="dice-face face-4">
+                  <div class="pip"></div><div></div><div class="pip"></div>
+                  <div></div><div></div><div></div>
+                  <div class="pip"></div><div></div><div class="pip"></div>
+                </div>
+                <!-- Face 5 -->
+                <div class="dice-face face-5">
+                  <div class="pip"></div><div></div><div class="pip"></div>
+                  <div></div><div class="pip red-pip"></div><div></div>
+                  <div class="pip"></div><div></div><div class="pip"></div>
+                </div>
+                <!-- Face 6 -->
+                <div class="dice-face face-6">
+                  <div class="pip"></div><div></div><div class="pip"></div>
+                  <div class="pip"></div><div></div><div class="pip"></div>
+                  <div class="pip"></div><div></div><div class="pip"></div>
+                </div>
+              </div>
+            </div>
+
+            <button id="btn-roll" onclick="handleRollClick()" class="px-4 py-2 rounded-xl font-game text-sm sm:text-base font-extrabold btn-gold whitespace-nowrap">
+              ROLL DICE
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Players Live Standings Card -->
+      <div class="bg-slate-900/90 backdrop-blur-xl border border-slate-700/80 rounded-2xl p-3 sm:p-3.5 shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">5 STAR Standings</span>
+          <span class="text-[11px] font-bold text-amber-400">Goal: 100</span>
+        </div>
+        <div id="scoreboard-list" class="grid grid-cols-2 lg:grid-cols-1 gap-1.5 sm:gap-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- MODAL: CUSTOM CONFIRMATION (No window.confirm used) -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
+      <h3 class="font-game text-xl font-bold text-white mb-2">Leave Current Match?</h3>
+      <p class="text-sm text-slate-300 mb-5">Your current 5 STAR game progress will be reset.</p>
+      <div class="flex gap-3">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm text-slate-200">
+          Stay
+        </button>
+        <button onclick="returnToMenu()" class="flex-1 py-2.5 rounded-xl btn-crimson font-bold text-sm">
+          Main Menu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VICTORY & PODIUM RESULTS -->
+  <div id="modal-victory" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-amber-400/60 rounded-3xl p-5 sm:p-7 max-w-md w-full text-center shadow-2xl relative overflow-hidden">
+      <!-- Top Nepal Flag + 5 STAR Crest -->
+      <div class="flex items-center justify-center gap-2 mb-2">
+        <span class="text-amber-400 text-lg">★ ★ ★ ★ ★</span>
+      </div>
+      <h2 class="font-game text-3xl sm:text-4xl font-black gold-gradient-text mb-1">5 STAR RESULTS</h2>
+      <p class="text-xs text-slate-300 mb-4">Final Championship Standings</p>
+
+      <!-- Podium & Lose Results List -->
+      <div id="victory-results-list" class="space-y-2.5 mb-6 text-left max-h-[48dvh] overflow-y-auto pr-1">
+        <!-- Populated on finish -->
+      </div>
+
+      <div class="flex gap-3">
+        <button onclick="playAgainSameSetup()" class="flex-1 py-3 rounded-2xl font-game text-base font-extrabold btn-gold">
+          Play Again
+        </button>
+        <button onclick="returnToMenu()" class="flex-1 py-3 rounded-2xl font-game text-base font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white">
+          Main Menu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================
+     * 5 STAR SNAKE & LADDERS - CORE ENGINE
+     * ============================================================
+     */
+
+    // 6 Distinct Vibrant Token Colors
+    const TOKEN_COLORS = [
+      { id: 'red',    name: 'Crimson Red', hex: '#ef4444', ring: '#fecaca' },
+      { id: 'blue',   name: 'Royal Blue',  hex: '#3b82f6', ring: '#bfdbfe' },
+      { id: 'green',  name: 'Emerald',     hex: '#10b981', ring: '#a7f3d0' },
+      { id: 'yellow', name: '5-Star Gold', hex: '#eab308', ring: '#fef08a' },
+      { id: 'purple', name: 'Mystic Violet',hex: '#a855f7', ring: '#e9d5ff' },
+      { id: 'orange', name: 'Sunset Orange',hex: '#f97316', ring: '#fed7aa' }
+    ];
+
+    // Balanced Snakes (Head -> Tail)
+    const SNAKES = {
+      98: 28,
+      95: 56,
+      87: 36,
+      62: 18,
+      54: 34,
+      48: 11,
+      32: 10
+    };
+
+    // Balanced Ladders (Bottom -> Top)
+    const LADDERS = {
+      4: 25,
+      13: 46,
+      21: 60,
+      33: 76,
+      42: 81,
+      50: 69,
+      71: 92
+    };
+
+    // Game State
+    let gameMode = 'friends'; // 'bot' or 'friends'
+    let playerCount = 2;
+    let players = [];
+    let currentTurnIndex = 0;
+    let isAnimating = false;
+    let winnersOrder = []; // Array of player IDs in finishing order
+    let soundEnabled = true;
+    let audioCtx = null;
+    let botTimer = null;
+
+    // Dice Cube Face Rotations (matching CSS face transforms)
+    const DICE_ROTATIONS = {
+      1: 'rotateX(0deg) rotateY(0deg)',
+      2: 'rotateX(0deg) rotateY(-90deg)',
+      3: 'rotateX(0deg) rotateY(-180deg)',
+      4: 'rotateX(0deg) rotateY(90deg)',
+      5: 'rotateX(-90deg) rotateY(0deg)',
+      6: 'rotateX(90deg) rotateY(0deg)'
+    };
+
+    /**
+     * ============================================================
+     * WEB AUDIO API SOUND SYNTHESIZER (Zero External Assets)
+     * ============================================================
+     */
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', soundEnabled);
+      if (soundEnabled) {
+        initAudio();
+        playTone(520, 'sine', 0.08, 0.15);
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.12, volume = 0.18, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    function playDiceSound() {
+      for (let i = 0; i < 5; i++) {
+        playTone(220 + Math.random() * 260, 'triangle', 0.05, 0.12, i * 0.07);
+      }
+    }
+
+    function playStepSound(stepIndex) {
+      playTone(380 + (stepIndex * 45), 'sine', 0.09, 0.16);
+    }
+
+    function playLadderSound() {
+      const notes = [330, 392, 494, 587, 659, 784];
+      notes.forEach((n, idx) => playTone(n, 'triangle', 0.14, 0.18, idx * 0.08));
+    }
+
+    function playSnakeSound() {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(480, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.65);
+        gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.68);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.7);
+      } catch (e) {}
+    }
+
+    function playWinFanfare() {
+      const fanfare = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+      fanfare.forEach((freq, i) => playTone(freq, 'triangle', 0.22, 0.22, i * 0.12));
+    }
+
+    /**
+     * ============================================================
+     * SETUP & PLAYER CONFIGURATION UI
+     * ============================================================
+     */
+    function selectMode(mode) {
+      initAudio();
+      playTone(480, 'sine', 0.08, 0.14);
+      gameMode = mode;
+      document.getElementById('mode-selection-box').classList.add('hidden');
+      document.getElementById('player-config-box').classList.remove('hidden');
+
+      const badge = document.getElementById('selected-mode-badge');
+      const countSec = document.getElementById('player-count-section');
+
+      if (mode === 'bot') {
+        badge.textContent = 'Play with 5 STAR Bot';
+        countSec.classList.add('hidden');
+        renderPlayerInputs(2, true);
+      } else {
+        badge.textContent = 'Play with Friends (1-6)';
+        countSec.classList.remove('hidden');
+        setPlayerCount(playerCount || 2);
+      }
+    }
+
+    function backToModes() {
+      playTone(360, 'sine', 0.08, 0.12);
+      document.getElementById('player-config-box').classList.add('hidden');
+      document.getElementById('mode-selection-box').classList.remove('hidden');
+    }
+
+    function setPlayerCount(count) {
+      playTone(440 + count * 25, 'sine', 0.07, 0.12);
+      playerCount = count;
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        const c = Number(btn.dataset.count);
+        if (c === count) {
+          btn.classList.add('bg-amber-500', 'text-slate-950', 'border-amber-300');
+          btn.classList.remove('bg-slate-800', 'text-white', 'border-slate-700');
+        } else {
+          btn.classList.remove('bg-amber-500', 'text-slate-950', 'border-amber-300');
+          btn.classList.add('bg-slate-800', 'text-white', 'border-slate-700');
+        }
+      });
+      renderPlayerInputs(count, false);
+    }
+
+    function renderPlayerInputs(count, isBotMode) {
+      const container = document.getElementById('players-inputs-list');
+      container.innerHTML = '';
+
+      for (let i = 0; i < count; i++) {
+        const isBot = isBotMode && i === 1;
+        const defaultName = isBot ? '5 STAR Bot 🤖' : `Player ${i + 1}`;
+        const defaultColorIdx = i % TOKEN_COLORS.length;
+
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-2xl bg-slate-800/85 border border-slate-700/80 flex flex-col gap-2';
+
+        const colorSwatchesHTML = TOKEN_COLORS.map((col, cIdx) => `
+          <button type="button"
+            onclick="pickPlayerColor(${i}, ${cIdx})"
+            data-player="${i}"
+            data-color-idx="${cIdx}"
+            style="background-color: ${col.hex};"
+            class="color-swatch w-7 h-7 rounded-full border-2 transition transform hover:scale-110 ${cIdx === defaultColorIdx ? 'border-white scale-110 ring-2 ring-amber-400' : 'border-transparent opacity-75'}"
+            title="${col.name}">
+          </button>
+        `).join('');
+
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-amber-400 uppercase tracking-wider">
+              ${isBot ? 'AI Opponent' : `Player ${i + 1}`}
+            </span>
+            <div class="flex items-center gap-1.5" id="swatches-p-${i}">
+              ${colorSwatchesHTML}
+            </div>
+          </div>
+          <input type="text"
+            id="input-name-${i}"
+            value="${defaultName}"
+            maxlength="16"
+            placeholder="Enter name..."
+            data-selected-color="${defaultColorIdx}"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm font-bold text-white" />
+        `;
+
+        container.appendChild(row);
+      }
+    }
+
+    function pickPlayerColor(playerIdx, colorIdx) {
+      playTone(520, 'sine', 0.05, 0.1);
+      const inputEl = document.getElementById(`input-name-${playerIdx}`);
+      if (!inputEl) return;
+
+      // Swap color if another player already holds this exact color so all stay distinct
+      const allInputs = document.querySelectorAll('[id^="input-name-"]');
+      const oldColorIdx = Number(inputEl.dataset.selectedColor);
+
+      allInputs.forEach((otherInput, otherIdx) => {
+        if (otherIdx !== playerIdx && Number(otherInput.dataset.selectedColor) === colorIdx) {
+          otherInput.dataset.selectedColor = oldColorIdx;
+          updateSwatchHighlight(otherIdx, oldColorIdx);
+        }
+      });
+
+      inputEl.dataset.selectedColor = colorIdx;
+      updateSwatchHighlight(playerIdx, colorIdx);
+    }
+
+    function updateSwatchHighlight(playerIdx, activeColorIdx) {
+      const container = document.getElementById(`swatches-p-${playerIdx}`);
+      if (!container) return;
+      container.querySelectorAll('.color-swatch').forEach(btn => {
+        const idx = Number(btn.dataset.colorIdx);
+        if (idx === activeColorIdx) {
+          btn.classList.add('border-white', 'scale-110', 'ring-2', 'ring-amber-400');
+          btn.classList.remove('border-transparent', 'opacity-75');
+        } else {
+          btn.classList.remove('border-white', 'scale-110', 'ring-2', 'ring-amber-400');
+          btn.classList.add('border-transparent', 'opacity-75');
+        }
+      });
+    }
+
+    /**
+     * ============================================================
+     * BOARD GENERATION & COORDINATE MATH (1 to 100 Serpentine)
+     * ============================================================
+     */
+    function getTileCenterPercent(tileNum) {
+      // Clamp between 1 and 100
+      const n = Math.max(1, Math.min(100, tileNum));
+      const zeroIdx = n - 1;
+      const rowFromBottom = Math.floor(zeroIdx / 10); // 0 (bottom) to 9 (top)
+      const colInRow = zeroIdx % 10;
+
+      // Serpentine direction: even rows from bottom go Left->Right, odd rows go Right->Left
+      const colFromLeft = (rowFromBottom % 2 === 0) ? colInRow : (9 - colInRow);
+      const rowFromTop = 9 - rowFromBottom;
+
+      const xPercent = (colFromLeft + 0.5) * 10;
+      const yPercent = (rowFromTop + 0.5) * 10;
+      return { x: xPercent, y: yPercent };
+    }
+
+    function buildBoard() {
+      const grid = document.getElementById('board-grid');
+      // Remove any previously rendered tiles while keeping watermark, svg, and tokens layer
+      grid.querySelectorAll('.tile').forEach(el => el.remove());
+
+      const tokensLayer = document.getElementById('tokens-layer');
+
+      // Render top row (rowFromTop 0 -> tile 100..91) down to bottom row (rowFromTop 9 -> tile 1..10)
+      for (let rowFromTop = 0; rowFromTop < 10; rowFromTop++) {
+        const rowFromBottom = 9 - rowFromTop;
+        for (let colFromLeft = 0; colFromLeft < 10; colFromLeft++) {
+          const colInRow = (rowFromBottom % 2 === 0) ? colFromLeft : (9 - colFromLeft);
+          const tileNum = rowFromBottom * 10 + colInRow + 1;
+
+          const tile = document.createElement('div');
+          const colorClass = `tile-c${(tileNum + rowFromTop) % 5}`;
+          tile.className = `tile ${colorClass}`;
+          if (tileNum === 100) tile.classList.add('tile-100');
+          if (tileNum === 1) tile.classList.add('tile-1');
+
+          let badge = '';
+          if (tileNum === 100) badge = '👑';
+          else if (tileNum === 1) badge = '★';
+
+          tile.innerHTML = `<span>${tileNum}</span><span class="ml-auto text-[9px]">${badge}</span>`;
+          grid.insertBefore(tile, tokensLayer);
+        }
+      }
+
+      drawSnakesAndLaddersSVG();
+    }
+
+    function drawSnakesAndLaddersSVG() {
+      const svg = document.getElementById('board-svg-overlay');
+      svg.innerHTML = '';
+
+      const NS = 'http://www.w3.org/2000/svg';
+
+      // 1. Draw Ladders First
+      Object.entries(LADDERS).forEach(([startStr, endStr]) => {
+        const start = getTileCenterPercent(Number(startStr));
+        const end = getTileCenterPercent(Number(endStr));
+
+        const x1 = start.x * 10;
+        const y1 = start.y * 10;
+        const x2 = end.x * 10;
+        const y2 = end.y * 10;
+
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        const nx = (-dy / len) * 16; // rail half-width
+        const ny = (dx / len) * 16;
+
+        const g = document.createElementNS(NS, 'g');
+
+        // Shadow
+        const shadow = document.createElementNS(NS, 'line');
+        shadow.setAttribute('x1', x1 + 4);
+        shadow.setAttribute('y1', y1 + 6);
+        shadow.setAttribute('x2', x2 + 4);
+        shadow.setAttribute('y2', y2 + 6);
+        shadow.setAttribute('stroke', 'rgba(0,0,0,0.22)');
+        shadow.setAttribute('stroke-width', '36');
+        shadow.setAttribute('stroke-linecap', 'round');
+        g.appendChild(shadow);
+
+        // Left & Right Rails
+        [1, -1].forEach(side => {
+          const rail = document.createElementNS(NS, 'line');
+          rail.setAttribute('x1', x1 + nx * side);
+          rail.setAttribute('y1', y1 + ny * side);
+          rail.setAttribute('x2', x2 + nx * side);
+          rail.setAttribute('y2', y2 + ny * side);
+          rail.setAttribute('stroke', '#b45309');
+          rail.setAttribute('stroke-width', '8');
+          rail.setAttribute('stroke-linecap', 'round');
+          g.appendChild(rail);
+
+          const railHighlight = document.createElementNS(NS, 'line');
+          railHighlight.setAttribute('x1', x1 + nx * side);
+          railHighlight.setAttribute('y1', y1 + ny * side);
+          railHighlight.setAttribute('x2', x2 + nx * side);
+          railHighlight.setAttribute('y2', y2 + ny * side);
+          railHighlight.setAttribute('stroke', '#fbbf24');
+          railHighlight.setAttribute('stroke-width', '3.5');
+          railHighlight.setAttribute('stroke-linecap', 'round');
+          g.appendChild(railHighlight);
+        });
+
+        // Rungs
+        const steps = Math.max(4, Math.floor(len / 38));
+        for (let s = 1; s < steps; s++) {
+          const t = s / steps;
+          const rx = x1 + dx * t;
+          const ry = y1 + dy * t;
+
+          const rung = document.createElementNS(NS, 'line');
+          rung.setAttribute('x1', rx - nx);
+          rung.setAttribute('y1', ry - ny);
+          rung.setAttribute('x2', rx + nx);
+          rung.setAttribute('y2', ry + ny);
+          rung.setAttribute('stroke', '#d97706');
+          rung.setAttribute('stroke-width', '6.5');
+          rung.setAttribute('stroke-linecap', 'round');
+          g.appendChild(rung);
+
+          const rungTop = document.createElementNS(NS, 'line');
+          rungTop.setAttribute('x1', rx - nx);
+          rungTop.setAttribute('y1', ry - ny);
+          rungTop.setAttribute('x2', rx + nx);
+          rungTop.setAttribute('y2', ry + ny);
+          rungTop.setAttribute('stroke', '#fde047');
+          rungTop.setAttribute('stroke-width', '2.5');
+          rungTop.setAttribute('stroke-linecap', 'round');
+          g.appendChild(rungTop);
+        }
+
+        svg.appendChild(g);
+      });
+
+      // 2. Draw Curved Snakes
+      const snakeThemes = [
+        { body: '#dc2626', stripe: '#fca5a5' },
+        { body: '#7c3aed', stripe: '#ddd6fe' },
+        { body: '#059669', stripe: '#a7f3d0' },
+        { body: '#db2777', stripe: '#fbcfe8' },
+        { body: '#ea580c', stripe: '#fed7aa' }
+      ];
+
+      Object.entries(SNAKES).forEach(([headStr, tailStr], idx) => {
+        const head = getTileCenterPercent(Number(headStr));
+        const tail = getTileCenterPercent(Number(tailStr));
+        const theme = snakeThemes[idx % snakeThemes.length];
+
+        const x1 = head.x * 10;
+        const y1 = head.y * 10;
+        const x2 = tail.x * 10;
+        const y2 = tail.y * 10;
+
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        const nx = -dy / len;
+        const ny = dx / len;
+        const waveAmp = Math.min(75, len * 0.22);
+
+        const cp1x = x1 + dx * 0.33 + nx * waveAmp;
+        const cp1y = y1 + dy * 0.33 + ny * waveAmp;
+        const cp2x = x1 + dx * 0.68 - nx * waveAmp;
+        const cp2y = y1 + dy * 0.68 - ny * waveAmp;
+
+        const pathD = `M ${x1} ${y1} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${x2} ${y2}`;
+
+        const g = document.createElementNS(NS, 'g');
+
+        // Drop Shadow
+        const shadowPath = document.createElementNS(NS, 'path');
+        shadowPath.setAttribute('d', pathD);
+        shadowPath.setAttribute('fill', 'none');
+        shadowPath.setAttribute('stroke', 'rgba(0,0,0,0.26)');
+        shadowPath.setAttribute('stroke-width', '22');
+        shadowPath.setAttribute('stroke-linecap', 'round');
+        shadowPath.setAttribute('transform', 'translate(4, 6)');
+        g.appendChild(shadowPath);
+
+        // Main Body
+        const bodyPath = document.createElementNS(NS, 'path');
+        bodyPath.setAttribute('d', pathD);
+        bodyPath.setAttribute('fill', 'none');
+        bodyPath.setAttribute('stroke', theme.body);
+        bodyPath.setAttribute('stroke-width', '18');
+        bodyPath.setAttribute('stroke-linecap', 'round');
+        g.appendChild(bodyPath);
+
+        // Pattern Stripe
+        const stripePath = document.createElementNS(NS, 'path');
+        stripePath.setAttribute('d', pathD);
+        stripePath.setAttribute('fill', 'none');
+        stripePath.setAttribute('stroke', theme.stripe);
+        stripePath.setAttribute('stroke-width', '6');
+        stripePath.setAttribute('stroke-dasharray', '12 16');
+        stripePath.setAttribute('stroke-linecap', 'round');
+        g.appendChild(stripePath);
+
+        // Forked Tongue at Head
+        const tongue = document.createElementNS(NS, 'path');
+        tongue.setAttribute('d', `M ${x1} ${y1 - 12} L ${x1 - 5} ${y1 - 24} M ${x1} ${y1 - 12} L ${x1 + 5} ${y1 - 24}`);
+        tongue.setAttribute('stroke', '#ef4444');
+        tongue.setAttribute('stroke-width', '3');
+        tongue.setAttribute('stroke-linecap', 'round');
+        g.appendChild(tongue);
+
+        // Snake Head Circle
+        const headCircle = document.createElementNS(NS, 'circle');
+        headCircle.setAttribute('cx', x1);
+        headCircle.setAttribute('cy', y1);
+        headCircle.setAttribute('r', '15');
+        headCircle.setAttribute('fill', theme.body);
+        headCircle.setAttribute('stroke', '#ffffff');
+        headCircle.setAttribute('stroke-width', '2.5');
+        g.appendChild(headCircle);
+
+        // Eyes
+        [-5.5, 5.5].forEach(eyeOffset => {
+          const eye = document.createElementNS(NS, 'circle');
+          eye.setAttribute('cx', x1 + eyeOffset);
+          eye.setAttribute('cy', y1 - 3);
+          eye.setAttribute('r', '3.5');
+          eye.setAttribute('fill', '#ffffff');
+          g.appendChild(eye);
+
+          const pupil = document.createElementNS(NS, 'circle');
+          pupil.setAttribute('cx', x1 + eyeOffset);
+          pupil.setAttribute('cy', y1 - 3.5);
+          pupil.setAttribute('r', '1.7');
+          pupil.setAttribute('fill', '#0f172a');
+          g.appendChild(pupil);
+        });
+
+        svg.appendChild(g);
+      });
+    }
+
+    /**
+     * ============================================================
+     * GAME START & TOKEN RENDERING
+     * ============================================================
+     */
+    function startGame() {
+      initAudio();
+      playTone(580, 'triangle', 0.12, 0.18);
+
+      const inputs = document.querySelectorAll('[id^="input-name-"]');
+      players = [];
+      winnersOrder = [];
+      currentTurnIndex = 0;
+      isAnimating = false;
+
+      inputs.forEach((inp, idx) => {
+        const rawName = inp.value.trim();
+        const isBot = (gameMode === 'bot' && idx === 1);
+        const name = rawName || (isBot ? '5 STAR Bot' : `Player ${idx + 1}`);
+        const colorIdx = Number(inp.dataset.selectedColor) || (idx % TOKEN_COLORS.length);
+
+        players.push({
+          id: idx,
+          name: name,
+          isBot: isBot,
+          color: TOKEN_COLORS[colorIdx],
+          pos: 1,
+          rank: null // 1, 2, 3, or 'lose'
+        });
+      });
+
+      document.getElementById('screen-setup').classList.add('hidden');
+      document.getElementById('modal-victory').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+      document.getElementById('btn-home').classList.remove('hidden');
+
+      buildBoard();
+      createPlayerTokens();
+      updateScoreboard();
+      prepareTurn();
+    }
+
+    function createPlayerTokens() {
+      const layer = document.getElementById('tokens-layer');
+      layer.innerHTML = '';
+
+      players.forEach((p, idx) => {
+        const token = document.createElement('div');
+        token.id = `token-p-${p.id}`;
+        token.className = 'player-token';
+        token.style.backgroundColor = p.color.hex;
+        token.textContent = p.isBot ? '🤖' : (idx + 1);
+        layer.appendChild(token);
+      });
+
+      positionAllTokens(false);
+    }
+
+    function positionAllTokens(smoothSlide = false) {
+      // Group players by tile so multiple tokens on the same square offset cleanly without overlapping
+      const tileGroups = {};
+      players.forEach(p => {
+        if (!tileGroups[p.pos]) tileGroups[p.pos] = [];
+        tileGroups[p.pos].push(p.id);
+      });
+
+      const offsets = [
+        { dx: 0, dy: 0 },
+        { dx: -1.8, dy: -1.6 },
+        { dx: 1.8, dy: 1.6 },
+        { dx: 1.8, dy: -1.6 },
+        { dx: -1.8, dy: 1.6 },
+        { dx: 0, dy: -2.2 },
+        { dx: 0, dy: 2.2 }
+      ];
+
+      players.forEach(p => {
+        const el = document.getElementById(`token-p-${p.id}`);
+        if (!el) return;
+
+        if (smoothSlide) el.classList.add('sliding');
+        else el.classList.remove('sliding');
+
+        const center = getTileCenterPercent(p.pos);
+        const group = tileGroups[p.pos];
+        const idxInGroup = group.indexOf(p.id);
+        const off = group.length === 1 ? offsets[0] : offsets[(idxInGroup + 1) % offsets.length];
+
+        el.style.left = `${center.x + off.dx}%`;
+        el.style.top = `${center.y + off.dy}%`;
+
+        if (p.id === players[currentTurnIndex]?.id && p.rank === null) {
+          el.classList.add('active-turn');
+        } else {
+          el.classList.remove('active-turn');
+        }
+      });
+    }
+
+    function updateScoreboard() {
+      const list = document.getElementById('scoreboard-list');
+      list.innerHTML = '';
+
+      players.forEach((p, idx) => {
+        const isCurrent = (idx === currentTurnIndex && p.rank === null);
+        let statusTag = `<span class="text-xs font-extrabold text-amber-300">#${p.pos}</span>`;
+
+        if (p.rank === 1) statusTag = `<span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">🥇 1st</span>`;
+        else if (p.rank === 2) statusTag = `<span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-slate-200 text-slate-900">🥈 2nd</span>`;
+        else if (p.rank === 3) statusTag = `<span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-700 text-white">🥉 3rd</span>`;
+        else if (p.rank === 'lose') statusTag = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">Lose</span>`;
+
+        const card = document.createElement('div');
+        card.className = `flex items-center justify-between px-2.5 py-2 rounded-xl border transition ${
+          isCurrent
+            ? 'bg-amber-500/15 border-amber-400 shadow-sm'
+            : 'bg-slate-800/70 border-slate-700/70'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-3.5 h-3.5 rounded-full border border-white flex-shrink-0" style="background:${p.color.hex}"></span>
+            <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHTML(p.name)}</span>
+          </div>
+          <div class="flex-shrink-0 ml-1.5">${statusTag}</div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    /**
+     * ============================================================
+     * TURN MANAGEMENT, SPECIAL 99 DICE RULE & MOVEMENT
+     * ============================================================
+     */
+    function prepareTurn() {
+      if (botTimer) clearTimeout(botTimer);
+
+      // Check if match is over
+      if (checkGameComplete()) {
+        showVictoryScreen();
+        return;
+      }
+
+      // Advance to next unfinished player
+      let guard = 0;
+      while (players[currentTurnIndex].rank !== null && guard < players.length) {
+        currentTurnIndex = (currentTurnIndex + 1) % players.length;
+        guard++;
+      }
+
+      const activePlayer = players[currentTurnIndex];
+      document.getElementById('turn-player-name').textContent = activePlayer.name;
+      document.getElementById('turn-color-dot').style.backgroundColor = activePlayer.color.hex;
+
+      // Show "99 BOOST!" badge if player is on square 99
+      const boostBadge = document.getElementById('lucky-99-badge');
+      if (activePlayer.pos === 99) {
+        boostBadge.classList.remove('hidden');
+      } else {
+        boostBadge.classList.add('hidden');
+      }
+
+      positionAllTokens(false);
+      updateScoreboard();
+
+      const rollBtn = document.getElementById('btn-roll');
+      if (activePlayer.isBot) {
+        rollBtn.disabled = true;
+        document.getElementById('game-status-msg').textContent = `${activePlayer.name} is thinking...`;
+        botTimer = setTimeout(() => {
+          executeDiceRoll();
+        }, 850);
+      } else {
+        rollBtn.disabled = false;
+        document.getElementById('game-status-msg').textContent = activePlayer.pos === 99
+          ? `${activePlayer.name} is at 99! High chance for 1!`
+          : `Your turn, ${activePlayer.name}! Roll the dice.`;
+      }
+    }
+
+    function handleRollClick() {
+      const activePlayer = players[currentTurnIndex];
+      if (!activePlayer || activePlayer.isBot || isAnimating || activePlayer.rank !== null) return;
+      executeDiceRoll();
+    }
+
+    function generateSmartDiceValue(playerPos) {
+      // Special rule requested: "99 ma pugo vanaseee 1 cahi dheo aune"
+      // When on tile 99, give 58% probability to roll 1, and distribute 2..6 across remaining 42%
+      if (playerPos === 99) {
+        const r = Math.random();
+        if (r < 0.58) return 1;
+        return Math.floor(Math.random() * 5) + 2; // 2 to 6
+      }
+      return Math.floor(Math.random() * 6) + 1;
+    }
+
+    async function executeDiceRoll() {
+      if (isAnimating) return;
+      isAnimating = true;
+      document.getElementById('btn-roll').disabled = true;
+
+      const activePlayer = players[currentTurnIndex];
+      const diceCube = document.getElementById('dice-cube');
+
+      playDiceSound();
+      diceCube.classList.add('rolling');
+      document.getElementById('game-status-msg').textContent = `${activePlayer.name} is rolling...`;
+
+      const rolledValue = generateSmartDiceValue(activePlayer.pos);
+
+      await sleep(580);
+      diceCube.classList.remove('rolling');
+      diceCube.style.transform = DICE_ROTATIONS[rolledValue];
+
+      await sleep(220);
+
+      // Move logic
+      const targetTile = activePlayer.pos + rolledValue;
+
+      if (targetTile > 100) {
+        playTone(250, 'sine', 0.14, 0.14);
+        document.getElementById('game-status-msg').textContent =
+          `${activePlayer.name} rolled ${rolledValue} -- needs ${100 - activePlayer.pos} to reach 100!`;
+        await sleep(850);
+        advanceToNextTurn();
+        return;
+      }
+
+      // Step-by-step hop animation (1 step per dice pip)
+      document.getElementById('game-status-msg').textContent =
+        `${activePlayer.name} rolled ${rolledValue}! Moving ${rolledValue} step${rolledValue > 1 ? 's' : ''}...`;
+
+      for (let step = 1; step <= rolledValue; step++) {
+        activePlayer.pos += 1;
+        playStepSound(step);
+        positionAllTokens(false);
+        updateScoreboard();
+        await sleep(230);
+      }
+
+      // Check for Ladder
+      if (LADDERS[activePlayer.pos]) {
+        const dest = LADDERS[activePlayer.pos];
+        document.getElementById('game-status-msg').textContent =
+          `🪜 Ladder! ${activePlayer.name} climbs from ${activePlayer.pos} to ${dest}!`;
+        playLadderSound();
+        await sleep(220);
+        activePlayer.pos = dest;
+        positionAllTokens(true);
+        updateScoreboard();
+        await sleep(780);
+      }
+      // Check for Snake
+      else if (SNAKES[activePlayer.pos]) {
+        const dest = SNAKES[activePlayer.pos];
+        document.getElementById('game-status-msg').textContent =
+          `🐍 Snake bite! ${activePlayer.name} slides from ${activePlayer.pos} down to ${dest}!`;
+        playSnakeSound();
+        await sleep(220);
+        activePlayer.pos = dest;
+        positionAllTokens(true);
+        updateScoreboard();
+        await sleep(780);
+      }
+
+      // Check if reached 100
+      if (activePlayer.pos === 100) {
+        winnersOrder.push(activePlayer.id);
+        const place = winnersOrder.length; // 1, 2, or 3
+        activePlayer.rank = place;
+        playWinFanfare();
+        launchConfetti(90);
+
+        const suffix = place === 1 ? '1st' : place === 2 ? '2nd' : '3rd';
+        document.getElementById('game-status-msg').textContent =
+          `🏆 You are the ${activePlayer.name} ${suffix}!`;
+        updateScoreboard();
+        await sleep(1100);
+      }
+
+      advanceToNextTurn();
+    }
+
+    function advanceToNextTurn() {
+      isAnimating = false;
+      if (checkGameComplete()) {
+        showVictoryScreen();
+        return;
+      }
+      currentTurnIndex = (currentTurnIndex + 1) % players.length;
+      prepareTurn();
+    }
+
+    function checkGameComplete() {
+      const total = players.length;
+      if (total === 1) {
+        return winnersOrder.length >= 1;
+      }
+      // For 2 or 3 players, end when (total - 1) players finish so the last remaining player gets 'Lose'
+      if (total <= 3) {
+        return winnersOrder.length >= total - 1;
+      }
+      // For 4, 5, or 6 players, end once 1st, 2nd, and 3rd places are decided; remaining players get 'Lose'
+      return winnersOrder.length >= 3;
+    }
+
+    /**
+     * ============================================================
+     * VICTORY & RANKING MODAL (1st, 2nd, 3rd, Lose)
+     * ============================================================
+     */
+    function showVictoryScreen() {
+      isAnimating = false;
+      document.getElementById('btn-roll').disabled = true;
+
+      // Mark any unfinished players as 'lose'
+      players.forEach(p => {
+        if (p.rank === null) {
+          p.rank = 'lose';
+        }
+      });
+      updateScoreboard();
+
+      const resultsList = document.getElementById('victory-results-list');
+      resultsList.innerHTML = '';
+
+      // Sort players: 1st, 2nd, 3rd, then Lose (sorted by board progress)
+      const sortedPlayers = [...players].sort((a, b) => {
+        const rankWeight = r => (typeof r === 'number' ? r : 99);
+        if (rankWeight(a.rank) !== rankWeight(b.rank)) {
+          return rankWeight(a.rank) - rankWeight(b.rank);
+        }
+        return b.pos - a.pos;
+      });
+
+      sortedPlayers.forEach(p => {
+        const row = document.createElement('div');
+        let badgeHTML = '';
+        let announcementText = '';
+        let cardStyle = '';
+
+        if (p.rank === 1) {
+          badgeHTML = '🥇';
+          announcementText = `You are the ${escapeHTML(p.name)} 1st!`;
+          cardStyle = 'bg-gradient-to-r from-amber-500/30 to-yellow-500/20 border-amber-400 text-amber-200';
+        } else if (p.rank === 2) {
+          badgeHTML = '🥈';
+          announcementText = `You are the ${escapeHTML(p.name)} 2nd!`;
+          cardStyle = 'bg-slate-700/60 border-slate-300/60 text-white';
+        } else if (p.rank === 3) {
+          badgeHTML = '🥉';
+          announcementText = `You are the ${escapeHTML(p.name)} 3rd!`;
+          cardStyle = 'bg-amber-900/40 border-amber-600/60 text-amber-100';
+        } else {
+          badgeHTML = '💔';
+          announcementText = `${escapeHTML(p.name)} -- Lose`;
+          cardStyle = 'bg-rose-950/40 border-rose-500/30 text-rose-300';
+        }
+
+        row.className = `p-3 rounded-2xl border flex items-center justify-between gap-2.5 ${cardStyle}`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-xl flex-shrink-0">${badgeHTML}</span>
+            <span class="w-3.5 h-3.5 rounded-full border border-white flex-shrink-0" style="background:${p.color.hex}"></span>
+            <span class="font-game text-sm sm:text-base font-bold truncate">${announcementText}</span>
+          </div>
+          <span class="text-xs font-bold opacity-80 flex-shrink-0">Tile ${p.pos}</span>
+        `;
+        resultsList.appendChild(row);
+      });
+
+      document.getElementById('modal-victory').classList.remove('hidden');
+      playWinFanfare();
+      launchConfetti(160);
+    }
+
+    function playAgainSameSetup() {
+      document.getElementById('modal-victory').classList.add('hidden');
+      winnersOrder = [];
+      currentTurnIndex = 0;
+      isAnimating = false;
+      players.forEach(p => {
+        p.pos = 1;
+        p.rank = null;
+      });
+      positionAllTokens(false);
+      updateScoreboard();
+      prepareTurn();
+    }
+
+    function confirmReturnHome() {
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+    }
+
+    function returnToMenu() {
+      if (botTimer) clearTimeout(botTimer);
+      isAnimating = false;
+      document.getElementById('modal-confirm').classList.add('hidden');
+      document.getElementById('modal-victory').classList.add('hidden');
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('btn-home').classList.add('hidden');
+      document.getElementById('screen-setup').classList.remove('hidden');
+    }
+
+    /**
+     * ============================================================
+     * CONFETTI PARTICLE CELEBRATION & HELPERS
+     * ============================================================
+     */
+    function launchConfetti(count = 120) {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#fbbf24', '#dc143c', '#003893', '#10b981', '#3b82f6', '#ffffff'];
+      const particles = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height * 0.4 - canvas.height * 0.3,
+        w: Math.random() * 9 + 5,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 5,
+        vy: Math.random() * 4 + 2.5,
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 10
+      }));
+
+      let frame = 0;
+      function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 165) {
+          requestAnimationFrame(render);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(render);
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // Handle responsive resize cleanly
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('confetti-canvas');
+      if (canvas) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+    });
+  </script>
+</body>
+</html>
+```
